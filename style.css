@@ -1,0 +1,391 @@
+:root {
+    --bg-0: #07090e;
+    --bg-1: #0d111a;
+    --chassis-top: #1a202c;
+    --chassis-side: #0b0e14;
+    --chassis-border: rgba(255, 255, 255, 0.14);
+    --plate-bg: #0c1018;
+    --text-main: #f1f5f9;
+    --text-muted: #7b879c;
+
+    /* Finger-zone accents */
+    --pinky: #ff2e63;
+    --ring: #a855f7;
+    --middle: #00f0ff;
+    --pointer1: #10b981;
+    --pointer2: #c8ff00;
+
+    --key-surface: #1d2432;
+    --key-surface-hi: #252e40;
+    --key-text: #e2e8f0;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2.2rem;
+    padding: 2rem 1rem;
+    font-family: "Space Grotesk", sans-serif;
+    color: var(--text-main);
+    background:
+        radial-gradient(circle at 50% 18%, rgba(0, 240, 255, 0.08), transparent 42%),
+        radial-gradient(circle at 80% 80%, rgba(255, 46, 99, 0.08), transparent 40%),
+        radial-gradient(circle at 20% 85%, rgba(200, 255, 0, 0.06), transparent 40%),
+        linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 100%);
+    overflow-x: hidden;
+}
+
+.hud-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+}
+
+.title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.38em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.stats {
+    display: flex;
+    gap: 1.5rem;
+    padding: 0.55rem 1.2rem;
+    border-radius: 999px;
+    background: rgba(15, 20, 30, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text-muted);
+}
+
+.stat strong {
+    color: var(--text-main);
+    font-weight: 700;
+}
+
+.stat .accent-cyan {
+    color: var(--middle);
+}
+
+.stat .accent-lime {
+    color: var(--pointer2);
+}
+
+.stat .accent-pink {
+    color: var(--pinky);
+}
+
+/* 3D Perspective Stage */
+.stage {
+    perspective: 1200px;
+    padding: 1rem 0 2rem;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+/* Sculpted Keyboard Case / Outer Border */
+.keyboard-frame {
+    position: relative;
+    padding: 18px 20px 22px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, #273042 0%, #161b26 45%, #111620 100%);
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    transform: rotateX(16deg) rotateY(0deg);
+    transform-style: preserve-3d;
+    box-shadow:
+        0 14px 0 #0a0d14,
+        0 16px 0 #1f2736,
+        0 32px 60px rgba(0, 0, 0, 0.75),
+        0 0 0 1px rgba(0, 240, 255, 0.12),
+        inset 0 2px 1px rgba(255, 255, 255, 0.2),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.6);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.keyboard-frame:hover {
+    transform: rotateX(12deg);
+}
+
+/* Inner Recessed Plate Border */
+.keyboard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--plate-bg);
+    border: 2px solid rgba(0, 0, 0, 0.85);
+    box-shadow:
+        inset 0 4px 12px rgba(0, 0, 0, 0.85),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+        0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.row {
+    list-style: none;
+    display: flex;
+    gap: 9px;
+    align-items: center;
+}
+
+/* 3D Keycaps */
+li {
+    --zone: #64748b;
+    position: relative;
+    height: 3.35rem;
+    width: 3.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--key-text);
+    user-select: none;
+    cursor: pointer;
+
+    background: linear-gradient(180deg, var(--key-surface-hi) 0%, var(--key-surface) 100%);
+    border: 1.5px solid color-mix(in srgb, var(--zone) 55%, rgba(255, 255, 255, 0.12));
+    border-top-color: color-mix(in srgb, var(--zone) 75%, rgba(255, 255, 255, 0.35));
+
+    /* 3D extruded keycap skirt */
+    box-shadow:
+        0 6px 0 color-mix(in srgb, var(--zone) 38%, #090c12),
+        0 7px 0 rgba(0, 0, 0, 0.9),
+        0 10px 14px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    transform: translateY(0);
+    transition:
+        transform 0.09s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.09s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.15s ease,
+        background 0.15s ease,
+        color 0.15s ease;
+}
+
+/* Subtle key legend dot for finger-zone readability */
+li::after {
+    content: "";
+    position: absolute;
+    bottom: 6px;
+    width: 10px;
+    height: 2.5px;
+    border-radius: 99px;
+    background: var(--zone);
+    opacity: 0.7;
+    transition: opacity 0.15s ease, width 0.15s ease;
+}
+
+li:active,
+li.pressed {
+    transform: translateY(5px);
+    box-shadow:
+        0 1px 0 color-mix(in srgb, var(--zone) 45%, #090c12),
+        0 2px 4px rgba(0, 0, 0, 0.6),
+        inset 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* Modifier widths */
+#tab {
+    width: 5.2rem;
+    font-size: 0.72rem;
+}
+
+#back {
+    width: 5.8rem;
+    font-size: 0.72rem;
+}
+
+#caps {
+    width: 6.2rem;
+    font-size: 0.72rem;
+}
+
+#enter {
+    width: 6.9rem;
+    font-size: 0.72rem;
+}
+
+#left-shift {
+    width: 8.1rem;
+    font-size: 0.72rem;
+}
+
+#right-shift {
+    width: 8.4rem;
+    font-size: 0.72rem;
+}
+
+#esc {
+    font-size: 0.7rem;
+}
+
+/* Finger-zone color mapping */
+.pinky {
+    --zone: var(--pinky);
+}
+
+.ring {
+    --zone: var(--ring);
+}
+
+.middle {
+    --zone: var(--middle);
+}
+
+.pointer1st {
+    --zone: var(--pointer1);
+}
+
+.pointer2nd {
+    --zone: var(--pointer2);
+}
+
+/* Active target key */
+.selected {
+    color: #06080d;
+    background: var(--zone);
+    border-color: #ffffff;
+    box-shadow:
+        0 6px 0 color-mix(in srgb, var(--zone) 55%, #000000),
+        0 0 22px color-mix(in srgb, var(--zone) 75%, transparent),
+        0 0 42px color-mix(in srgb, var(--zone) 35%, transparent),
+        inset 0 1px 1px rgba(255, 255, 255, 0.55);
+    animation: targetPulse 0.75s ease-in-out infinite alternate;
+}
+
+.selected::after {
+    background: #06080d;
+    width: 18px;
+    opacity: 0.65;
+}
+
+@keyframes targetPulse {
+    0% {
+        transform: translateY(-2px);
+    }
+
+    100% {
+        transform: translateY(1px);
+    }
+}
+
+/* Correct hit burst */
+.hit {
+    animation: keyHit 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes keyHit {
+    0% {
+        transform: translateY(6px) scale(0.96);
+        box-shadow:
+            0 0 0 transparent,
+            0 0 26px var(--zone);
+    }
+
+    55% {
+        transform: translateY(-3px) scale(1.04);
+    }
+
+    100% {
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Wrong key shake */
+.miss {
+    --zone: #ff2e63;
+    animation: keyMiss 0.26s ease both;
+    border-color: #ff2e63;
+    color: #ff6b8f;
+}
+
+@keyframes keyMiss {
+
+    0%,
+    100% {
+        transform: translateX(0) translateY(0);
+    }
+
+    25% {
+        transform: translateX(-4px) translateY(2px);
+    }
+
+    75% {
+        transform: translateX(4px) translateY(2px);
+    }
+}
+
+/* Legend bar */
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+}
+
+@media (max-width: 980px) {
+    .keyboard-frame {
+        transform: rotateX(10deg) scale(0.8);
+    }
+}
+
+@media (max-width: 720px) {
+    .keyboard-frame {
+        transform: scale(0.55);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .selected,
+    .hit,
+    .miss {
+        animation: none;
+    }
+
+    .keyboard-frame,
+    li {
+        transition: none;
+    }
+}
